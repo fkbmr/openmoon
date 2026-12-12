@@ -140,6 +140,8 @@ import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
 import net.minecraft.util.BlockPos;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.Display;
 import org.tinylog.Logger;
@@ -154,6 +156,16 @@ public class MoonClient {
                 .h(
                     () -> {
                         MoonClass_ah client = MoonClass_ah.aJ();
+                        try {
+                            TextureManager textureManager = Minecraft.getMinecraft().getTextureManager();
+                            textureManager.bindTexture(Gui.icons);
+                            textureManager.bindTexture(new ResourceLocation("textures/gui/widgets.png"));
+                            textureManager.bindTexture(new ResourceLocation("textures/gui/container/stats_icons.png"));
+                            textureManager.bindTexture(new ResourceLocation("textures/gui/options_background.png"));
+                        } catch (Throwable throwable) {
+                            this.aG.error(throwable, "Failed to preload HUD textures");
+                        }
+
                         String username = "usagi";
                         float defaultReach = 4.5F;
                         float creativeReach = 5.0F;

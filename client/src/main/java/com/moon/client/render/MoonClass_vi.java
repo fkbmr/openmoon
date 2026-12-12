@@ -66,6 +66,21 @@ public class MoonClass_vi {
         return ES_FALLBACK;
     }
 
+    private static Boolean zink;
+
+    public static boolean isZink() {
+        if (zink == null) {
+            try {
+                String renderer = GL11.glGetString(GL11.GL_RENDERER);
+                zink = renderer != null && renderer.toLowerCase(java.util.Locale.ROOT).contains("zink");
+            } catch (Throwable throwable) {
+                zink = false;
+            }
+        }
+
+        return zink;
+    }
+
     private static boolean detectEsContext() {
         if (Boolean.getBoolean("moon.renderer.es")) {
             return true;

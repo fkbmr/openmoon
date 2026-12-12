@@ -29,6 +29,11 @@ public class MoonClass_aaf {
     }
 
     public void b(Runnable drawTask) {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            drawTask.run();
+            return;
+        }
+
         Minecraft mc = Minecraft.getMinecraft();
         if (OpenGlHelper.useVbo() && !GlStateManager.Si()) {
             if (this.RD.aH(mc.displayWidth, mc.displayHeight)) {
