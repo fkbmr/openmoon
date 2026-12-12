@@ -12,7 +12,7 @@
 ## 环境要求
 
 - FCL 1.3.5.2 或更新版本（内置 Java 21 / LWJGL 3.3.3）
-- 渲染器选择 **Turnip / Zink / VirGL**（不要用 GL4ES；Moon 需要 OpenGL 3.3+）
+- 渲染器选择 **MobileGlues**（首选）；若不可用，再试 **Zink** 或 **VirGL**。不要用 GL4ES，Moon 需要 OpenGL 3.3+
 - 约 2 GB 内存
 
 ## 安装
