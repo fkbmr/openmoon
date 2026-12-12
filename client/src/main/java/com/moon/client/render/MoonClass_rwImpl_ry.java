@@ -17,6 +17,10 @@ public class MoonClass_rwImpl_ry implements MoonClass_rw {
 
     @Override
     public void a(int programId, boolean hasOptionalColor) {
+        if (MoonClass_vi.ES_FALLBACK) {
+            return;
+        }
+
         GL30.glBindFragDataLocation(programId, 0, "fragColor");
         if (hasOptionalColor) {
             GL30.glBindFragDataLocation(programId, 1, "optionalColor");
@@ -40,7 +44,11 @@ public class MoonClass_rwImpl_ry implements MoonClass_rw {
 
     @Override
     public void g(int attachment, int textureId) {
-        GL32.glFramebufferTexture(OpenGlHelper.GL_FRAMEBUFFER, attachment, textureId, 0);
+        if (MoonClass_vi.ES_FALLBACK) {
+            OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER, attachment, 3553, textureId, 0);
+        } else {
+            GL32.glFramebufferTexture(OpenGlHelper.GL_FRAMEBUFFER, attachment, textureId, 0);
+        }
     }
 
     @Override

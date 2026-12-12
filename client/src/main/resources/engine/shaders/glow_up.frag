@@ -13,7 +13,7 @@ void main(){
     float alpha = kawase.alpha;
     if (kawase.doStencil) {
         vec4 sten = texture2D(kawase.stencil, oTexCoord);
-        if (sten.a > 0) {
+        if (sten.a > 0.0) {
             discard;
         }
     }

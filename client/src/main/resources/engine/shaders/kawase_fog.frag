@@ -16,8 +16,8 @@ void main()
 {
     vec4 depth = texture(kawaseFog.depth, oTexCoord);
     float depth_value = depth.r;
-    float linearized_depth = linearize_depth(depth_value, 0.05, 500);
-    float alpha = linearized_depth / (150 * kawaseFog.distance);
+    float linearized_depth = linearize_depth(depth_value, 0.05, 500.0);
+    float alpha = linearized_depth / (150.0 * kawaseFog.distance);
     vec4 color = texture2D(kawaseFog.blur, oTexCoord);
     fragColor = vec4(color.rgb, alpha);
 }

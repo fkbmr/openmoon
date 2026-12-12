@@ -15,5 +15,5 @@ void main(){
     color += texture2D(kawase.texture, oTexCoord - halfPixel * offset);
     color += texture2D(kawase.texture, oTexCoord + vec2(halfPixel.x, -halfPixel.y) * offset);
     color += texture2D(kawase.texture, oTexCoord - vec2(halfPixel.x, -halfPixel.y) * offset);
-    fragColor = vec4(color.rgb / 8.0, alpha > 0 ? alpha : color.a / 8.0);
+    fragColor = vec4(color.rgb / 8.0, alpha > 0.0 ? alpha : color.a / 8.0);
 }

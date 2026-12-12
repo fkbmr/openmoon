@@ -27,8 +27,8 @@ void main(void)
 
     vec2 pixel = oPosition * oScreenSize - oOrigin;
     vec2 center = oSize / 2.0;
-    float sa = smoothstep(0.0, 1, dstfn(center - pixel, center - 1, oRadius));
-    sa = 1.0 - smoothstep(smoothness + 0.4, 0, sa);
+    float sa = smoothstep(0.0, 1.0, dstfn(center - pixel, center - 1.0, oRadius));
+    sa = 1.0 - smoothstep(smoothness + 0.4, 0.0, sa);
     vec4 tex = texture(tex, oTexCoord);
-    fragColor = vec4(tex.rgb * oColor.rgb, vec4(oColor.rgb, 1 - sa).a * oColor.a * tex.a);
+    fragColor = vec4(tex.rgb * oColor.rgb, vec4(oColor.rgb, 1.0 - sa).a * oColor.a * tex.a);
 }

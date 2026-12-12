@@ -14,8 +14,8 @@ float gauss(float x, float sigma)
 
 void main() {
     vec4 blurred = vec4(0);
-    for (float x = -1; x <= 1; x += 1.0) {
-        for (float y = -1; y <= 1; y += 1.0) {
+    for (float x = -1.0; x <= 1.0; x += 1.0) {
+        for (float y = -1.0; y <= 1.0; y += 1.0) {
             vec4 tex = texture(tex, oTexCoord + texelSize * vec2(x, y));
             tex.rgb *= tex.a;
             blurred += tex;

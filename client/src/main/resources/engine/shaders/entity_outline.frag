@@ -75,21 +75,21 @@ vec4 outlineFunc(vec2 v_texcoord0, float maxOutlineWidth)
     vec2 distance = closestSeed - v_texcoord0;
     float dist = length(closestSeed / outline.texelSize - v_texcoord0 / outline.texelSize);
     float texelSize = outline.texelSize.x;
-    if (closestSeed.x > 0 && closestSeed.y > 0) {
+    if (closestSeed.x > 0.0 && closestSeed.y > 0.0) {
         float targetWidth = determineRadius(closestSeed, maxOutlineWidth);
         float progress = dist / targetWidth;
         int progressRound = int(clamp(progress * 99.0, 0.0, 99.0));
         float evaluated = bezierSamples[progressRound];
         float maxAlpha = (targetWidth - dist + 1.0);
-        float result = evaluated * min(maxAlpha, 1);
+        float result = evaluated * min(maxAlpha, 1.0);
         // Save performance by only executing some texture queries if required
-        if (result > 0) {
+        if (result > 0.0) {
             vec4 color = texture(tex, v_texcoord0);
-            if (color.a > 0) {
+            if (color.a > 0.0) {
                 return vec4(0.0);
             }
             vec4 stencilColor = texture(tex, closestSeed);
-            return vec4(stencilColor.rgb, evaluated * min(maxAlpha, 1));
+            return vec4(stencilColor.rgb, evaluated * min(maxAlpha, 1.0));
         }
     }
     return vec4(0.0);

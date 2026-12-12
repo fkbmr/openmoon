@@ -63,14 +63,14 @@ void main(void)
     if (oSmooth == 1.0) {
         vec2 pixel = oPosition * oScreenSize - oOrigin;
         vec2 center = oSize / 2.0;
-        float sa = smoothstep(0.0, 1, dstfn(center - pixel, center - 1, oRadius));
-        sa = 1.0 - smoothstep(smoothness + 0.4, 0, sa);
-        vec4 c = vec4(oColor.rgb, 1 - sa);
+        float sa = smoothstep(0.0, 1.0, dstfn(center - pixel, center - 1.0, oRadius));
+        sa = 1.0 - smoothstep(smoothness + 0.4, 0.0, sa);
+        vec4 c = vec4(oColor.rgb, 1.0 - sa);
         fragColor = applyGradientMaskTo(vec4(c.rgb, c.a * oColor.a));
     } else {
         vec2 position = oPosition * oScreenSize;
         vec2 pixel = position - oOrigin;
-        float mod = 0;
+        float mod = 0.0;
         float tR = oRadius;
 
         int flags = int(oFlags);
@@ -78,7 +78,7 @@ void main(void)
         bool tr = (flags & FLAG_TOP_RIGHT) == FLAG_TOP_RIGHT;
         bool bl = (flags & FLAG_BOTTOM_LEFT) == FLAG_BOTTOM_LEFT;
         bool br = (flags & FLAG_BOTTOM_RIGHT) == FLAG_BOTTOM_RIGHT;
-        bool rstw = oSize.x < oRadius / 2 || oSize.y < oRadius / 2;
+        bool rstw = oSize.x < oRadius / 2.0 || oSize.y < oRadius / 2.0;
         bool topLeft = pixel.x <= tR && pixel.y <= tR;
         bool bottomLeft = pixel.x <= tR && pixel.y >= (oSize.y - tR);
         bool topRight = pixel.x >= (oSize.x - tR) && pixel.y <= tR;
@@ -91,13 +91,13 @@ void main(void)
         || (bottomRight && rstw) && br;
 
         if (override) {
-            mod = 1;
+            mod = 1.0;
         } else {
             mod = circle(pixel);
         }
 
         // Discard if alpha is 0
-        if (mod == 0) {
+        if (mod == 0.0) {
             discard;
         }
 

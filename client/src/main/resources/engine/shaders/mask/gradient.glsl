@@ -11,10 +11,10 @@ struct Gradient
 
 uniform Gradient gradient;
 
-#define NOISE 1 / 255.0
+#define NOISE 1.0 / 255.0
 
 vec4 hue(float v) {
-    return .5 + .5 * cos(gradient.factor * v + vec4(0, 23, 21, 0));
+    return .5 + .5 * cos(float(gradient.factor) * v + vec4(0.0, 23.0, 21.0, 0.0));
 }
 
 vec4 applyGradientMaskTo(vec4 color) {
@@ -24,10 +24,10 @@ vec4 applyGradientMaskTo(vec4 color) {
     }
     vec2 uv = oPosition;
     float texAlpha = color.a;
-    vec4 col = hue(uv.x * 2 + -uv.y * 3 / 2 + gradient.time * 0.5);
+    vec4 col = hue(uv.x * 2.0 - uv.y * 3.0 / 2.0 + gradient.time * 0.5);
     // Apply color gradient if wanted
     if (gradient.rainbow == 0) {
-        float mixing = .5 + .5 * cos((gradient.time * 0.5 + uv.x - uv.y) * gradient.factor * 1.1);
+        float mixing = .5 + .5 * cos((gradient.time * 0.5 + uv.x - uv.y) * float(gradient.factor) * 1.1);
         col = mix(gradient.color1, gradient.color2, mixing);
     }
     col += mix(NOISE, -NOISE, fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453));

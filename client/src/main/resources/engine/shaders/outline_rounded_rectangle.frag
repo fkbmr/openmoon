@@ -15,21 +15,21 @@ float sdf(vec2 c, vec2 s, float r)
 
 float sl(float t)
 {
-    if (t >= 6) {
+    if (t >= 6.0) {
         return 0.4;
     }
-    float base = 0;
-    base += t / 10;
+    float base = 0.0;
+    base += t / 10.0;
     return base;
 }
 
 float sr(float t)
 {
-    if (t >= 6) {
+    if (t >= 6.0) {
         return 0.6;
     }
-    float base = 1;
-    base -= t / 10;
+    float base = 1.0;
+    base -= t / 10.0;
     return base;
 }
 
@@ -48,8 +48,8 @@ void main(void)
     vec4 color = oColor;
     vec2 pixel = oPosition * oScreenSize - oOrigin;
     vec2 center = oSize / 2.0;
-    float factor = abs(sdf(pixel - center, center - 1 - thickness, oRadius)) - thickness;
+    float factor = abs(sdf(pixel - center, center - 1.0 - thickness, oRadius)) - thickness;
     float sa = smoothstep(-smoothness, smoothness, factor);
-    vec4 c = vec4(color.rgb, 1 - sa);
+    vec4 c = vec4(color.rgb, 1.0 - sa);
     fragColor = applyGradientMaskTo(vec4(c.rgb, c.a * color.a));
 }
