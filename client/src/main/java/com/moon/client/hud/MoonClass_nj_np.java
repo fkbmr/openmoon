@@ -10,12 +10,15 @@ import com.moon.client.render.MoonClass_sd;
 import com.moon.client.render.MoonClass_ve;
 import com.moon.client.render.MoonClass_vk;
 import com.moon.client.ui.GuiScreen_aac;
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.shader.Framebuffer;
 import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.GL11;
 
 public class MoonClass_nj_np extends MoonClass_nj {
+    private static Boolean zink;
     private static final MoonClass_pm wr = MoonClass_pr.av("Shadow");
     private static final MoonClass_pm ws = MoonClass_pr.av("Shadow composite");
     private final Framebuffer wt = new Framebuffer(1, 1, true);
@@ -66,7 +69,24 @@ public class MoonClass_nj_np extends MoonClass_nj {
         }
     }
 
+    private static boolean isZink() {
+        if (zink == null) {
+            try {
+                String renderer = GL11.glGetString(GL11.GL_RENDERER);
+                zink = renderer != null && renderer.toLowerCase(Locale.ROOT).contains("zink");
+            } catch (Throwable throwable) {
+                zink = false;
+            }
+        }
+
+        return zink;
+    }
+
     private void render() {
+        if (isZink()) {
+            return;
+        }
+
         if (Display.isFullscreen()) {
             if (this.wt.framebufferWidth != vD.displayWidth || this.wt.framebufferHeight != vD.displayHeight) {
                 MoonClass_sd.a(this.wt, vD.displayWidth, vD.displayHeight);
