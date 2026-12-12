@@ -12,6 +12,8 @@ application {
 }
 
 val isParity = project.hasProperty("parity")
+val javaRelease = project.findProperty("javaRelease")?.toString()?.toIntOrNull() ?: 27
+val lwjglVersion = project.findProperty("lwjglVersion")?.toString() ?: "3.4.3"
 
 dependencies {
     // Moon subproject libraries
@@ -49,35 +51,37 @@ dependencies {
     implementation("com.google.errorprone:error_prone_annotations:2.53.0@jar")
     implementation("io.github.spair:imgui-java-app:1.92.7.1@jar")
     implementation("io.github.spair:imgui-java-lwjgl3:1.92.7.1@jar")
-    implementation("org.lwjgl:lwjgl-glfw:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-glfw:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-glfw:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl-glfw:3.4.3:natives-macos@jar")
-    implementation("org.lwjgl:lwjgl-glfw:3.4.3:natives-macos-arm64@jar")
-    implementation("org.lwjgl:lwjgl-harfbuzz:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-harfbuzz:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-harfbuzz:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl-openal:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-openal:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-openal:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl-opengl:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-opengl:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-opengl:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl-opengl:3.4.3:natives-macos@jar")
-    implementation("org.lwjgl:lwjgl-opengl:3.4.3:natives-macos-arm64@jar")
-    implementation("org.lwjgl:lwjgl-sdl:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-sdl:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl-sdl:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-sdl:3.4.3:natives-macos@jar")
-    implementation("org.lwjgl:lwjgl-sdl:3.4.3:natives-macos-arm64@jar")
-    implementation("org.lwjgl:lwjgl-stb:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl-stb:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl-stb:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl:3.4.3@jar")
-    implementation("org.lwjgl:lwjgl:3.4.3:natives-windows@jar")
-    implementation("org.lwjgl:lwjgl:3.4.3:natives-linux@jar")
-    implementation("org.lwjgl:lwjgl:3.4.3:natives-macos@jar")
-    implementation("org.lwjgl:lwjgl:3.4.3:natives-macos-arm64@jar")
+    implementation("org.lwjgl:lwjgl-glfw:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-macos@jar")
+    implementation("org.lwjgl:lwjgl-glfw:${lwjglVersion}:natives-macos-arm64@jar")
+    implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl-opengl:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-macos@jar")
+    implementation("org.lwjgl:lwjgl-opengl:${lwjglVersion}:natives-macos-arm64@jar")
+    if (lwjglVersion == "3.4.3") {
+        implementation("org.lwjgl:lwjgl-sdl:${lwjglVersion}@jar")
+        implementation("org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-linux@jar")
+        implementation("org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-windows@jar")
+        implementation("org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-macos@jar")
+        implementation("org.lwjgl:lwjgl-sdl:${lwjglVersion}:natives-macos-arm64@jar")
+    }
+    implementation("org.lwjgl:lwjgl-stb:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl-stb:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl-stb:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl:${lwjglVersion}@jar")
+    implementation("org.lwjgl:lwjgl:${lwjglVersion}:natives-windows@jar")
+    implementation("org.lwjgl:lwjgl:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl:${lwjglVersion}:natives-macos@jar")
+    implementation("org.lwjgl:lwjgl:${lwjglVersion}:natives-macos-arm64@jar")
     implementation("io.github.spair:imgui-java-natives-windows:1.92.7.1@jar")
     implementation("io.github.spair:imgui-java-natives-linux:1.92.7.1@jar")
     implementation("oshi-project:oshi-core:1.1@jar")
@@ -131,7 +135,7 @@ dependencies {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release.set(27)
+    options.release.set(javaRelease)
     options.encoding = "UTF-8"
     if (isParity) {
         options.compilerArgs.add("-g:none")
