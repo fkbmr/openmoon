@@ -59,6 +59,7 @@ dependencies {
     implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}@jar")
     implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}:natives-windows@jar")
     implementation("org.lwjgl:lwjgl-harfbuzz:${lwjglVersion}:natives-linux@jar")
+    implementation("org.lwjgl:lwjgl-freetype:${lwjglVersion}@jar")
     implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}@jar")
     implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-windows@jar")
     implementation("org.lwjgl:lwjgl-openal:${lwjglVersion}:natives-linux@jar")

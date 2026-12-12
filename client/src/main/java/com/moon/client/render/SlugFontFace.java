@@ -1,7 +1,6 @@
 package com.moon.client.render;
 
 import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -11,14 +10,14 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.Generated;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
-import org.lwjgl.util.harfbuzz.HarfBuzz;
-import org.lwjgl.util.harfbuzz.hb_glyph_extents_t;
-import org.lwjgl.util.harfbuzz.hb_glyph_info_t;
-import org.lwjgl.util.harfbuzz.hb_glyph_position_t;
-import org.lwjgl.util.harfbuzz.hb_variation_t;
-import org.lwjgl.util.harfbuzz.hb_variation_t.Buffer;
+import org.lwjgl.util.freetype.FT_BBox;
+import org.lwjgl.util.freetype.FT_Face;
+import org.lwjgl.util.freetype.FT_Outline;
+import org.lwjgl.util.freetype.FT_Vector;
+import org.lwjgl.util.freetype.FreeType;
 
 public class SlugFontFace implements AutoCloseable {
     private static final int Ko = 2048;
@@ -26,12 +25,12 @@ public class SlugFontFace implements AutoCloseable {
     private static final byte Kq = 0;
     private static final byte Kr = 1;
     private static final byte Ks = 2;
+    private static final long FT_LIBRARY;
+    private static final int FT_LOAD_FLAGS = FreeType.FT_LOAD_NO_SCALE | FreeType.FT_LOAD_NO_BITMAP;
     private final String Kt;
     private final boolean Ku;
     private final boolean Kv;
     private final ByteBuffer Kw;
-    private final long Kx;
-    private final long Ky;
     private final long Kz;
     private final int KA;
     private final int KB;
@@ -52,25 +51,50 @@ public class SlugFontFace implements AutoCloseable {
     });
     private volatile Map<Integer, int[]> KL;
 
+    static {
+        long library = 0L;
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer pointer = stack.mallocPointer(1);
+            if (FreeType.FT_Init_FreeType(pointer) == 0) {
+                library = pointer.get(0);
+            }
+        }
+        FT_LIBRARY = library;
+        if (FT_LIBRARY == 0L) {
+            throw new IllegalStateException("Failed to initialize FreeType");
+        }
+    }
+
+    private static long createFace(ByteBuffer data) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer pointer = stack.mallocPointer(1);
+            int error = FreeType.FT_New_Memory_Face(FT_LIBRARY, data, 0L, pointer);
+            return error == 0 ? pointer.get(0) : 0L;
+        }
+    }
+
     public SlugFontFace(String name, byte[] fontData, boolean bold) {
         this.Kt = name;
         this.Ku = bold;
         this.Kv = true;
         this.Kw = MemoryUtil.memAlloc(fontData.length);
         this.Kw.put(fontData).flip();
-        this.Kx = HarfBuzz.hb_blob_create(this.Kw, 1, 0L, null);
-        this.Ky = HarfBuzz.hb_face_create(this.Kx, 0);
-        this.glyphCount = HarfBuzz.hb_face_get_glyph_count(this.Ky);
-        if (this.glyphCount == 0) {
-            HarfBuzz.hb_face_destroy(this.Ky);
-            HarfBuzz.hb_blob_destroy(this.Kx);
+        this.Kz = createFace(this.Kw);
+        if (this.Kz == 0L) {
             MemoryUtil.memFree(this.Kw);
             throw new SlugFontException(name);
         }
 
-        this.Kz = HarfBuzz.hb_font_create(this.Ky);
-        this.KA = HarfBuzz.hb_face_get_upem(this.Ky);
-        HarfBuzz.hb_font_set_scale(this.Kz, this.KA, this.KA);
+        FT_Face face = FT_Face.create(this.Kz);
+        this.glyphCount = (int) face.num_glyphs();
+        if (this.glyphCount <= 0) {
+            FreeType.FT_Done_Face(face);
+            MemoryUtil.memFree(this.Kw);
+            throw new SlugFontException(name);
+        }
+
+        int unitsPerEm = face.units_per_EM() & 0xFFFF;
+        this.KA = unitsPerEm > 0 ? unitsPerEm : 1000;
         int hheaOffset = a(fontData, "hhea");
         this.KB = hheaOffset < 0 ? Math.round(this.KA * 0.8F) : (short) a(fontData, hheaOffset + 4);
         this.KC = hheaOffset < 0 ? Math.round(this.KA * -0.2F) : (short) a(fontData, hheaOffset + 6);
@@ -93,24 +117,13 @@ public class SlugFontFace implements AutoCloseable {
         this.Ku = bold;
         this.Kv = false;
         this.Kw = parent.Kw;
-        this.Kx = parent.Kx;
-        this.Ky = parent.Ky;
-        this.glyphCount = parent.glyphCount;
-        this.Kz = HarfBuzz.hb_font_create(this.Ky);
-        this.KA = parent.KA;
-        HarfBuzz.hb_font_set_scale(this.Kz, this.KA, this.KA);
-
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            String[] parts = variations.split(",");
-            Buffer variationBuf = hb_variation_t.malloc(parts.length, stack);
-
-            for (int i = 0; i < parts.length; i++) {
-                HarfBuzz.hb_variation_from_string(parts[i].trim(), variationBuf.get(i));
-            }
-
-            HarfBuzz.hb_font_set_variations(this.Kz, variationBuf);
+        this.Kz = createFace(parent.Kw);
+        if (this.Kz == 0L) {
+            throw new SlugFontException(name);
         }
 
+        this.glyphCount = parent.glyphCount;
+        this.KA = parent.KA;
         this.KB = parent.KB;
         this.KC = parent.KC;
         this.KD = parent.KD;
@@ -129,10 +142,8 @@ public class SlugFontFace implements AutoCloseable {
     @Override
     public void close() {
         this.KK.clear();
-        HarfBuzz.hb_font_destroy(this.Kz);
+        FreeType.FT_Done_Face(FT_Face.create(this.Kz));
         if (this.Kv) {
-            HarfBuzz.hb_face_destroy(this.Ky);
-            HarfBuzz.hb_blob_destroy(this.Kx);
             MemoryUtil.memFree(this.Kw);
         }
     }
@@ -190,7 +201,7 @@ public class SlugFontFace implements AutoCloseable {
         }
 
         int glyphId = this.au(codePoint);
-        float advance = HarfBuzz.hb_font_get_glyph_h_advance(this.Kz, glyphId);
+        float advance = this.a(glyphId);
         SlugGlyph glyph = this.KI[glyphId];
         float invUpem = 1.0F / this.KA;
         return glyph.isEmpty()
@@ -203,6 +214,14 @@ public class SlugFontFace implements AutoCloseable {
                 (glyph.xm() - this.KH) * invUpem,
                 true
             );
+    }
+
+    private float a(int glyphId) {
+        FT_Face face = FT_Face.create(this.Kz);
+        if (FreeType.FT_Load_Glyph(face, glyphId, FT_LOAD_FLAGS) == 0) {
+            return face.glyph().metrics().horiAdvance();
+        }
+        return 0.0F;
     }
 
     public int at(int codePoint) {
@@ -231,49 +250,45 @@ public class SlugFontFace implements AutoCloseable {
     }
 
     private ShapedRun aQ(String text) {
-        long buffer = HarfBuzz.hb_buffer_create();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            FT_Face face = FT_Face.create(this.Kz);
+            FT_Vector kerning = FT_Vector.malloc(stack);
+            float invUpem = 1.0F / this.KA;
+            List<ShapedGlyph> glyphs = new ArrayList<>();
+            float cursorX = 0.0F;
+            int previousGlyph = 0;
 
-        try {
-            HarfBuzz.hb_buffer_add_utf8(buffer, text, 0, -1);
-            HarfBuzz.hb_buffer_guess_segment_properties(buffer);
-            HarfBuzz.hb_shape(this.Kz, buffer, null);
-            int length = HarfBuzz.hb_buffer_get_length(buffer);
-            org.lwjgl.util.harfbuzz.hb_glyph_info_t.Buffer infos = HarfBuzz.hb_buffer_get_glyph_infos(buffer);
-            org.lwjgl.util.harfbuzz.hb_glyph_position_t.Buffer positions = HarfBuzz.hb_buffer_get_glyph_positions(buffer);
-            if (infos != null && positions != null) {
-                float invUpem = 1.0F / this.KA;
-                List<ShapedGlyph> glyphs = new ArrayList<>(length);
-                float cursorX = 0.0F;
-
-                for (int i = 0; i < length; i++) {
-                    hb_glyph_info_t info = infos.get(i);
-                    hb_glyph_position_t pos = positions.get(i);
-                    int glyphId = info.codepoint();
-                    float advance = pos.x_advance() * invUpem;
-                    SlugGlyph glyph = glyphId >= 0 && glyphId < this.KI.length ? this.KI[glyphId] : null;
-                    if (glyph != null && !glyph.isEmpty()) {
-                        glyphs.add(
-                            new ShapedGlyph(
-                                glyph,
-                                cursorX + pos.x_offset() * invUpem + glyph.xj() * invUpem,
-                                -pos.y_offset() * invUpem - glyph.xm() * invUpem,
-                                glyph.width() * invUpem,
-                                glyph.height() * invUpem,
-                                advance,
-                                new SlugGlyphAtlas.GlyphCache()
-                            )
-                        );
-                    }
-
-                    cursorX += advance;
+            for (int i = 0; i < text.length(); ) {
+                int codePoint = text.codePointAt(i);
+                i += Character.charCount(codePoint);
+                int glyphId = this.au(codePoint);
+                if (previousGlyph != 0
+                    && glyphId != 0
+                    && FreeType.FT_Get_Kerning(face, previousGlyph, glyphId, FreeType.FT_KERNING_UNSCALED, kerning) == 0) {
+                    cursorX += kerning.x() * invUpem;
                 }
 
-                return new ShapedRun(cursorX, List.copyOf(glyphs));
-            } else {
-                return ShapedRun.EMPTY;
+                float advance = this.a(glyphId) * invUpem;
+                SlugGlyph glyph = glyphId >= 0 && glyphId < this.KI.length ? this.KI[glyphId] : null;
+                if (glyph != null && !glyph.isEmpty()) {
+                    glyphs.add(
+                        new ShapedGlyph(
+                            glyph,
+                            cursorX + glyph.xj() * invUpem,
+                            -glyph.xm() * invUpem,
+                            glyph.width() * invUpem,
+                            glyph.height() * invUpem,
+                            advance,
+                            new SlugGlyphAtlas.GlyphCache()
+                        )
+                    );
+                }
+
+                cursorX += advance;
+                previousGlyph = glyphId;
             }
-        } finally {
-            HarfBuzz.hb_buffer_destroy(buffer);
+
+            return new ShapedRun(cursorX, List.copyOf(glyphs));
         }
     }
 
@@ -301,10 +316,7 @@ public class SlugFontFace implements AutoCloseable {
     }
 
     private int au(int codePoint) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            IntBuffer glyphOut = stack.mallocInt(1);
-            return HarfBuzz.hb_font_get_nominal_glyph(this.Kz, codePoint, glyphOut) ? glyphOut.get(0) : 0;
-        }
+        return FreeType.FT_Get_Char_Index(FT_Face.create(this.Kz), codePoint);
     }
 
     private float wP() {
@@ -315,19 +327,26 @@ public class SlugFontFace implements AutoCloseable {
 
     private void wQ() {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            hb_glyph_extents_t extents = hb_glyph_extents_t.malloc(stack);
+            FT_Face face = FT_Face.create(this.Kz);
+            FT_BBox box = FT_BBox.malloc(stack);
 
             for (int glyphId = 0; glyphId < this.glyphCount; glyphId++) {
-                boolean hasExtents = HarfBuzz.hb_font_get_glyph_extents(this.Kz, glyphId, extents);
-                if (hasExtents && extents.width() != 0 && extents.height() != 0) {
-                    float minX = Math.min(extents.x_bearing(), extents.x_bearing() + extents.width());
-                    float maxX = Math.max(extents.x_bearing(), extents.x_bearing() + extents.width());
-                    float maxY = Math.max(extents.y_bearing(), extents.y_bearing() + extents.height());
-                    float minY = Math.min(extents.y_bearing(), extents.y_bearing() + extents.height());
-                    this.KI[glyphId] = new SlugGlyph(glyphId, minX - this.KH, minY - this.KH, maxX + this.KH, maxY + this.KH);
-                } else {
-                    this.KI[glyphId] = new SlugGlyph(glyphId, 0.0F, 0.0F, 0.0F, 0.0F);
+                if (FreeType.FT_Load_Glyph(face, glyphId, FT_LOAD_FLAGS) == 0) {
+                    FT_Outline outline = face.glyph().outline();
+                    if (outline != null && outline.n_points() > 0 && outline.n_contours() > 0) {
+                        FreeType.FT_Outline_Get_CBox(outline, box);
+                        float minX = box.xMin();
+                        float minY = box.yMin();
+                        float maxX = box.xMax();
+                        float maxY = box.yMax();
+                        if (maxX != minX && maxY != minY) {
+                            this.KI[glyphId] = new SlugGlyph(glyphId, minX - this.KH, minY - this.KH, maxX + this.KH, maxY + this.KH);
+                            continue;
+                        }
+                    }
                 }
+
+                this.KI[glyphId] = new SlugGlyph(glyphId, 0.0F, 0.0F, 0.0F, 0.0F);
             }
         }
     }

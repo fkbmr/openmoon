@@ -2,22 +2,23 @@ package com.moon.client.render;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.lwjgl.util.harfbuzz.HarfBuzz;
-import org.lwjgl.util.harfbuzz.hb_draw_cubic_to_func_t;
-import org.lwjgl.util.harfbuzz.hb_draw_line_to_func_t;
-import org.lwjgl.util.harfbuzz.hb_draw_move_to_func_t;
-import org.lwjgl.util.harfbuzz.hb_draw_quadratic_to_func_t;
+import org.lwjgl.util.freetype.FT_Face;
+import org.lwjgl.util.freetype.FT_Outline;
+import org.lwjgl.util.freetype.FT_Outline_CubicToFunc;
+import org.lwjgl.util.freetype.FT_Outline_ConicToFunc;
+import org.lwjgl.util.freetype.FT_Outline_Funcs;
+import org.lwjgl.util.freetype.FT_Outline_LineToFunc;
+import org.lwjgl.util.freetype.FT_Outline_MoveToFunc;
+import org.lwjgl.util.freetype.FT_Vector;
+import org.lwjgl.util.freetype.FreeType;
 
 public class SlugGlyphOutlineExtractor implements AutoCloseable {
-    private final long LM = HarfBuzz.hb_draw_funcs_create();
-    private final hb_draw_move_to_func_t LN = hb_draw_move_to_func_t.create((dfuncs, drawData, st, toX, toY, userData) -> this.j(toX, toY));
-    private final hb_draw_line_to_func_t LO = hb_draw_line_to_func_t.create((dfuncs, drawData, st, toX, toY, userData) -> this.k(toX, toY));
-    private final hb_draw_quadratic_to_func_t LP = hb_draw_quadratic_to_func_t.create(
-        (dfuncs, drawData, st, controlX, controlY, toX, toY, userData) -> this.f(controlX, controlY, toX, toY)
-    );
-    private final hb_draw_cubic_to_func_t LQ = hb_draw_cubic_to_func_t.create(
-        (dfuncs, drawData, st, c1X, c1Y, c2X, c2Y, toX, toY, userData) -> this.b(c1X, c1Y, c2X, c2Y, toX, toY)
-    );
+    private static final int FT_LOAD_FLAGS = FreeType.FT_LOAD_NO_SCALE | FreeType.FT_LOAD_NO_BITMAP;
+    private final FT_Outline_Funcs funcs;
+    private final FT_Outline_MoveToFunc moveTo;
+    private final FT_Outline_LineToFunc lineTo;
+    private final FT_Outline_ConicToFunc conicTo;
+    private final FT_Outline_CubicToFunc cubicTo;
     private List<SlugQuadraticCurve> LR;
     private float LS;
     private float LT;
@@ -27,36 +28,73 @@ public class SlugGlyphOutlineExtractor implements AutoCloseable {
     private float LV;
 
     public SlugGlyphOutlineExtractor() {
-        HarfBuzz.hb_draw_funcs_set_move_to_func(this.LM, this.LN, 0L, null);
-        HarfBuzz.hb_draw_funcs_set_line_to_func(this.LM, this.LO, 0L, null);
-        HarfBuzz.hb_draw_funcs_set_quadratic_to_func(this.LM, this.LP, 0L, null);
-        HarfBuzz.hb_draw_funcs_set_cubic_to_func(this.LM, this.LQ, 0L, null);
-        HarfBuzz.hb_draw_funcs_make_immutable(this.LM);
+        this.moveTo = FT_Outline_MoveToFunc.create((to, user) -> {
+            FT_Vector point = FT_Vector.create(to);
+            this.j((float)point.x(), (float)point.y());
+            return 0;
+        });
+        this.lineTo = FT_Outline_LineToFunc.create((to, user) -> {
+            FT_Vector point = FT_Vector.create(to);
+            this.k((float)point.x(), (float)point.y());
+            return 0;
+        });
+        this.conicTo = FT_Outline_ConicToFunc.create((control, to, user) -> {
+            FT_Vector controlPoint = FT_Vector.create(control);
+            FT_Vector endPoint = FT_Vector.create(to);
+            this.f((float)controlPoint.x(), (float)controlPoint.y(), (float)endPoint.x(), (float)endPoint.y());
+            return 0;
+        });
+        this.cubicTo = FT_Outline_CubicToFunc.create((control1, control2, to, user) -> {
+            FT_Vector first = FT_Vector.create(control1);
+            FT_Vector second = FT_Vector.create(control2);
+            FT_Vector endPoint = FT_Vector.create(to);
+            this.b(
+                (float)first.x(),
+                (float)first.y(),
+                (float)second.x(),
+                (float)second.y(),
+                (float)endPoint.x(),
+                (float)endPoint.y()
+            );
+            return 0;
+        });
+        this.funcs = FT_Outline_Funcs.create();
+        this.funcs.move_to(this.moveTo).line_to(this.lineTo).conic_to(this.conicTo).cubic_to(this.cubicTo).shift(0).delta(0L);
     }
 
     public synchronized List<SlugQuadraticCurve> b(SlugFontFace face, SlugGlyph glyph) {
-        if (!(glyph.width() <= 0.0F) && !(glyph.height() <= 0.0F)) {
-            List<SlugQuadraticCurve> curves = new ArrayList<>();
-            this.LR = curves;
-            this.LS = glyph.xj();
-            this.LT = glyph.xm();
-            this.width = glyph.width();
-            this.height = glyph.height();
-            HarfBuzz.hb_font_draw_glyph(face.wH(), glyph.xi(), this.LM, 0L);
-            this.LR = null;
-            return curves;
-        } else {
+        if (glyph.width() <= 0.0F || glyph.height() <= 0.0F) {
             return List.of();
         }
+
+        FT_Face ftFace = FT_Face.create(face.wH());
+        if (FreeType.FT_Load_Glyph(ftFace, glyph.xi(), FT_LOAD_FLAGS) != 0) {
+            return List.of();
+        }
+
+        FT_Outline outline = ftFace.glyph().outline();
+        if (outline == null) {
+            return List.of();
+        }
+
+        List<SlugQuadraticCurve> curves = new ArrayList<>();
+        this.LR = curves;
+        this.LS = glyph.xj();
+        this.LT = glyph.xm();
+        this.width = glyph.width();
+        this.height = glyph.height();
+        FreeType.FT_Outline_Decompose(outline, this.funcs, 0L);
+        this.LR = null;
+        return curves;
     }
 
     @Override
     public void close() {
-        HarfBuzz.hb_draw_funcs_destroy(this.LM);
-        this.LN.free();
-        this.LO.free();
-        this.LP.free();
-        this.LQ.free();
+        this.funcs.free();
+        this.moveTo.free();
+        this.lineTo.free();
+        this.conicTo.free();
+        this.cubicTo.free();
     }
 
     private void j(float x, float y) {
