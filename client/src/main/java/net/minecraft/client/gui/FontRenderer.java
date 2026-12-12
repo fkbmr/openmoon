@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import com.moon.client.render.MoonClass_vi;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
@@ -271,7 +272,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
             buffer.position(0);
             GL11.glEnableClientState(32884);
             GL11.glEnableClientState(32888);
-            GL11.glDrawArrays(7, 0, this.glyphCount * 4);
+            GL11.glDrawArrays(MoonClass_vi.isEsContext() ? 5 : 7, 0, this.glyphCount * 4);
             GL11.glDisableClientState(32888);
             GL11.glDisableClientState(32884);
             this.glyphCount = 0;

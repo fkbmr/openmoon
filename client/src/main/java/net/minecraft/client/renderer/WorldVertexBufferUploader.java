@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import net.minecraft.client.renderer.vertex.VertexFormat;
 import net.minecraft.client.renderer.vertex.VertexFormatElement;
+import com.moon.client.render.MoonClass_vi;
 import net.minecraft.src.Config;
 import net.optifine.shaders.SVertexBuilder;
 import org.lwjgl.opengl.GL11;
@@ -11,7 +12,7 @@ import org.lwjgl.opengl.GL11;
 public class WorldVertexBufferUploader {
     public void draw(WorldRenderer p_181679_1_) {
         if (p_181679_1_.getVertexCount() > 0) {
-            if (p_181679_1_.getDrawMode() == 7 && Config.isAntialiasing()) {
+            if (p_181679_1_.getDrawMode() == 7 && (Config.isAntialiasing() || MoonClass_vi.isEsContext())) {
                 p_181679_1_.quadsToTriangles();
             }
 

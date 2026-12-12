@@ -61,6 +61,11 @@ public class MoonClass_vi {
         }
     }
 
+    public static boolean isEsContext() {
+        ensureEsDetected();
+        return ES_FALLBACK;
+    }
+
     private static boolean detectEsContext() {
         if (Boolean.getBoolean("moon.renderer.es")) {
             return true;
