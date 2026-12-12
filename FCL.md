@@ -12,7 +12,8 @@
 ## 环境要求
 
 - FCL 1.3.5.2 或更新版本（内置 Java 21 / LWJGL 3.3.3）
-- 渲染器选择 **MobileGlues**（首选）；若不可用，再试 **Zink** 或 **VirGL**。不要用 GL4ES，Moon 需要 OpenGL 3.3+
+- 渲染器选择 **MobileGlues**（首选）；若不可用，再试 **Krypton Wrapper (NG-GL4ES)** 或 **VirGL**。
+- **Mali GPU 不要用 Zink**：Zink 在 Mali-G57 上缺少 `logicOp` / `fillModeNonSolid` / `shaderClipDistance` 等 Vulkan 特性，进入世界时会 SIGSEGV（崩溃在 `libzink_dri.so`）。
 - 约 2 GB 内存
 
 ## 安装
@@ -42,7 +43,7 @@ libraries/moon/local/...
 ## 启动设置
 
 1. 版本设置 → Java：选择 **Java 21**（`jre21`）
-2. 渲染器：**Turnip + Zink**（或设备可用的 VirGL）
+2. 渲染器：**MobileGlues**（Mali GPU 不要选 Zink）
 3. 分配内存：建议 2048 MB
 4. 启动后按 **右 Shift** 打开 ClickGUI
 5. 聊天栏命令以 `.` 开头，例如 `.bind <模块> <按键>`、`.toggle <模块>`
