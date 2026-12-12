@@ -45,7 +45,7 @@ jobs:
       - name: Build and verify vendor isolation
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace clean build verifyVendorIsolation
+          ./gradlew --no-daemon --stacktrace clean build verifyVendorIsolation :client:distZip
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
@@ -53,6 +53,7 @@ jobs:
           name: openmoon-4.1.1
           path: |
             client/build/libs/*.jar
+            client/build/distributions/*.zip
             libs/*/build/libs/*.jar
           if-no-files-found: error
           overwrite: true

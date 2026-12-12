@@ -4,6 +4,11 @@ import java.util.zip.ZipOutputStream
 
 plugins {
     java
+    application
+}
+
+application {
+    mainClass.set("Start")
 }
 
 val isParity = project.hasProperty("parity")
