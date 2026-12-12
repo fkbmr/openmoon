@@ -14,8 +14,8 @@ import org.tinylog.Logger;
 import org.tinylog.TaggedLogger;
 
 public class MoonClass_vi {
-    private static final boolean ES_CONTEXT = detectEsContext();
-    public static boolean ES_FALLBACK = ES_CONTEXT;
+    public static boolean ES_FALLBACK = false;
+    private static boolean ES_DETECTED = false;
     private static final Pattern Km = Pattern.compile("#include <(?<path>.*)>");
     private static final TaggedLogger Kn = Logger.tag("engine/shaders");
     @Getter
@@ -54,7 +54,18 @@ public class MoonClass_vi {
         GL20.glUseProgram(this.Ko);
     }
 
+    private static void ensureEsDetected() {
+        if (!ES_DETECTED) {
+            ES_DETECTED = true;
+            ES_FALLBACK = detectEsContext();
+        }
+    }
+
     private static boolean detectEsContext() {
+        if (Boolean.getBoolean("moon.renderer.es")) {
+            return true;
+        }
+
         try {
             String version = GL11.glGetString(GL11.GL_VERSION);
             String renderer = GL11.glGetString(GL11.GL_RENDERER);
@@ -73,6 +84,7 @@ public class MoonClass_vi {
     }
 
     private int a(String path, int type, String source) {
+        ensureEsDetected();
         boolean es = ES_FALLBACK;
         String shaderSource = es && source != null ? aV(source) : source;
         int shaderId = GL20.glCreateShader(type);
