@@ -15,6 +15,10 @@ public class MoonClass_aad {
     private final Framebuffer Rs = new Framebuffer(1, 1, false);
 
     public void bx(float intensity) {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            return;
+        }
+
         if (!(intensity <= 0.001F) && OpenGlHelper.useVbo()) {
             Minecraft mc = Minecraft.getMinecraft();
             Framebuffer mainFramebuffer = mc.getFramebuffer();

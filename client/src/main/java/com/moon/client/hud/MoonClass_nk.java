@@ -21,6 +21,11 @@ public final class MoonClass_nk {
     private float vL;
 
     public void a(long cacheKey, Runnable drawTask) {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            drawTask.run();
+            return;
+        }
+
         try (MoonClass_pr.Inner_a section = vF.sr()) {
             MoonClass_nl hudManager = MoonClass_ah.aJ().bg();
             Framebuffer mainFramebuffer = vE.getFramebuffer();

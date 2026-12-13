@@ -92,6 +92,10 @@ public class MoonClass_ni extends MoonClass_nj {
 
     @Override
     public void pn() {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            return;
+        }
+
         try (MoonClass_pr.Inner_a section = vk.sr()) {
             this.render();
         }

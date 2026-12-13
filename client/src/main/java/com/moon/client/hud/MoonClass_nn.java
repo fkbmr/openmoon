@@ -50,6 +50,11 @@ public class MoonClass_nn {
     }
 
     public void render() {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            this.pH();
+            return;
+        }
+
         try (MoonClass_pr.Inner_a layerScope = wd.sr()) {
             if (!this.pG()) {
                 this.pH();

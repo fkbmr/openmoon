@@ -47,10 +47,20 @@ public final class MoonClass_nq {
     }
 
     public static void a(MoonClass_nq.Inner_a state, float x, float y, float width, float height, Consumer<Boolean> backdropRenderer, Runnable contentRenderer) {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            contentRenderer.run();
+            return;
+        }
+
         a(state.wN, -1L, state.pP(), x, y, width, height, backdropRenderer, contentRenderer);
     }
 
     public static void a(MoonClass_ns cache, long cacheKey, float progress, float x, float y, float width, float height, Consumer<Boolean> backdropRenderer, Runnable contentRenderer) {
+        if (com.moon.client.render.MoonClass_vi.isZink()) {
+            contentRenderer.run();
+            return;
+        }
+
         try (MoonClass_pr.Inner_a transitionScope = wH.sr()) {
             if (wM) {
                 contentRenderer.run();
