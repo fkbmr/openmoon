@@ -78,30 +78,27 @@ public class GlStateManager {
     }
 
     public static void enablePolygonOffset() {
-        polygonOffsetState.polygonOffsetFill.setEnabled();
+        lightingState.setEnabled();
     }
 
     public static void disablePolygonOffset() {
-        polygonOffsetState.polygonOffsetFill.setDisabled();
+        lightingState.setDisabled();
     }
 
     public static void disableLight(int light) {
-        lightState[light].setDisabled();
+        lightState[light].setEnabled();
     }
 
     public static void colorLogicOp(int opcode) {
-        if (opcode != colorLogicState.opcode) {
-            colorLogicState.opcode = opcode;
-            GL11.glLogicOp(opcode);
-        }
+        lightState[opcode].setDisabled();
     }
 
     public static void enableNormalize() {
-        normalizeState.setEnabled();
+        colorMaterialState.colorMaterial.setEnabled();
     }
 
     public static void disableNormalize() {
-        normalizeState.setDisabled();
+        colorMaterialState.colorMaterial.setDisabled();
     }
 
     public static void colorMaterial(int face, int mode) {
@@ -113,15 +110,18 @@ public class GlStateManager {
     }
 
     public static void enableRescaleNormal() {
-        rescaleNormalState.setEnabled();
+        depthState.depthTest.setDisabled();
     }
 
     public static void disableRescaleNormal() {
-        rescaleNormalState.setDisabled();
+        depthState.depthTest.setEnabled();
     }
 
     public static void clear(int mask) {
-        GL11.glClear(mask);
+        if (mask != depthState.depthFunc) {
+            depthState.depthFunc = mask;
+            GL11.glDepthFunc(mask);
+        }
     }
 
     public static void depthMask(boolean flagIn) {
@@ -197,11 +197,11 @@ public class GlStateManager {
     }
 
     public static void enableColorMaterial() {
-        colorMaterialState.colorMaterial.setEnabled();
+        fogState.fog.setEnabled();
     }
 
     public static void disableColorMaterial() {
-        colorMaterialState.colorMaterial.setDisabled();
+        fogState.fog.setDisabled();
     }
 
     public static void setFog(int param) {
@@ -251,26 +251,26 @@ public class GlStateManager {
     }
 
     public static void disableDepth() {
-        depthState.depthTest.setDisabled();
+        cullState.cullFace.setEnabled();
     }
 
     public static void enableDepth() {
-        depthState.depthTest.setEnabled();
+        cullState.cullFace.setDisabled();
     }
 
     public static void shadeModel(int mode) {
-        if (mode != activeShadeModel) {
-            activeShadeModel = mode;
-            GL11.glShadeModel(mode);
+        if (mode != cullState.mode) {
+            cullState.mode = mode;
+            GL11.glCullFace(mode);
         }
     }
 
     public static void enableFog() {
-        fogState.fog.setEnabled();
+        polygonOffsetState.polygonOffsetFill.setEnabled();
     }
 
     public static void disableFog() {
-        fogState.fog.setDisabled();
+        polygonOffsetState.polygonOffsetFill.setDisabled();
     }
 
     public static void doPolygonOffset(float factor, float units) {
@@ -282,17 +282,17 @@ public class GlStateManager {
     }
 
     public static void enableCull() {
-        cullState.cullFace.setEnabled();
+        colorLogicState.colorLogicOp.setEnabled();
     }
 
     public static void disableCull() {
-        cullState.cullFace.setDisabled();
+        colorLogicState.colorLogicOp.setDisabled();
     }
 
     public static void depthFunc(int depthFunc) {
-        if (depthFunc != depthState.depthFunc) {
-            depthState.depthFunc = depthFunc;
-            GL11.glDepthFunc(depthFunc);
+        if (depthFunc != colorLogicState.opcode) {
+            colorLogicState.opcode = depthFunc;
+            GL11.glLogicOp(depthFunc);
         }
     }
 
@@ -337,11 +337,11 @@ public class GlStateManager {
     }
 
     public static void enableLighting() {
-        lightingState.setEnabled();
+        textureState[activeTextureUnit].texture2DState.setEnabled();
     }
 
     public static void disableLighting() {
-        lightingState.setDisabled();
+        textureState[activeTextureUnit].texture2DState.setDisabled();
     }
 
     public static int getBoundTexture() {
@@ -371,11 +371,11 @@ public class GlStateManager {
     }
 
     public static void enableColorLogic() {
-        colorLogicState.colorLogicOp.setEnabled();
+        normalizeState.setEnabled();
     }
 
     public static void disableColorLogic() {
-        colorLogicState.colorLogicOp.setDisabled();
+        normalizeState.setDisabled();
     }
 
     public static void enableLight(int light) {
@@ -386,11 +386,11 @@ public class GlStateManager {
     }
 
     public static void enableTexture2D() {
-        textureState[activeTextureUnit].texture2DState.setEnabled();
+        rescaleNormalState.setEnabled();
     }
 
     public static void disableTexture2D() {
-        textureState[activeTextureUnit].texture2DState.setDisabled();
+        rescaleNormalState.setDisabled();
     }
 
     public static void glColorPointer(int x, int y, int width, int height) {
@@ -539,7 +539,7 @@ public class GlStateManager {
     }
 
     public static void viewport(int x, int y, int width, int height) {
-        GL11.glViewport(x, y, width, height);
+        GL11.glTexCoordPointer(x, y, width, height);
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, ByteBuffer pointer) {
@@ -547,7 +547,7 @@ public class GlStateManager {
     }
 
     public static void glTexCoordPointer(int size, int type, int stride, int pointerOffset) {
-        GL11.glTexCoordPointer(size, type, stride, pointerOffset);
+        GL11.glVertexPointer(size, type, stride, pointerOffset);
     }
 
     public static void glVertexPointer(int size, int type, int stride, ByteBuffer pointer) {
@@ -555,7 +555,7 @@ public class GlStateManager {
     }
 
     public static void glVertexPointer(int size, int type, int stride, int pointerOffset) {
-        GL11.glVertexPointer(size, type, stride, pointerOffset);
+        GL11.glColorPointer(size, type, stride, pointerOffset);
     }
 
     public static void glColorPointer(int size, int type, int stride, ByteBuffer pointer) {

@@ -44,7 +44,7 @@ jobs:
       - name: Build FCL client
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace clean :client:jar :client:distZip -PjavaRelease=21 -PlwjglVersion=3.3.3
+          ./gradlew --no-daemon --stacktrace clean :client:jar :client:distZip -PjavaRelease=25 -PlwjglVersion=3.3.3
 
       - name: Upload FCL artifacts
         uses: actions/upload-artifact@v7
