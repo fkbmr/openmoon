@@ -1,5 +1,7 @@
 package com.moon.client.hud;
 
+import com.moon.client.render.BlurSupport;
+
 import com.moon.client.account.MoonClass_ah;
 import com.moon.client.profiler.MoonClass_pr;
 import com.moon.client.render.MoonClass_sd;
@@ -15,13 +17,20 @@ public final class MoonClass_nk {
     private static final MoonClass_pm vF = MoonClass_pr.av("Effect backdrop");
     private final Framebuffer vG = new Framebuffer(1, 1, false);
     private final Framebuffer vH = new Framebuffer(1, 1, false);
+
+    public MoonClass_nk() {
+        if (BlurSupport.enabled() && vE != null && vE.displayWidth > 1 && vE.displayHeight > 1) {
+            MoonClass_sd.a(this.vG, vE.displayWidth, vE.displayHeight);
+            MoonClass_sd.a(this.vH, vE.displayWidth, vE.displayHeight);
+        }
+    }
     private long vI = Long.MIN_VALUE;
     private long vJ = Long.MIN_VALUE;
     private float vK;
     private float vL;
 
     public void a(long cacheKey, Runnable drawTask) {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             drawTask.run();
             return;
         }

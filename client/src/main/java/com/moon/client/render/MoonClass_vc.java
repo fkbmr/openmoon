@@ -138,6 +138,30 @@ public final class MoonClass_vc {
         return framebuffer;
     }
 
+    public void prewarmLevels(int width, int height, int iterations) {
+        int maxLevel = 0;
+        while (Math.min(width, height) >> maxLevel + 1 >= 4) {
+            maxLevel++;
+        }
+
+        int target = Math.min(iterations, maxLevel);
+        for (int level = 1; level <= target; level++) {
+            this.j(level - this.JG, width, height);
+        }
+
+        if (this.JJ == null) {
+            this.JJ = new Framebuffer(1, 1, false);
+        }
+
+        MoonClass_sd.a(this.JJ, width, height);
+    }
+
+    public void prewarmVoidLevels(int width, int height, int iterations) {
+        for (int level = 1; level <= iterations; level++) {
+            this.j(level, width, height);
+        }
+    }
+
     private static void xv() {
         GlStateManager.enableBlend();
         GlStateManager.disableBlend();

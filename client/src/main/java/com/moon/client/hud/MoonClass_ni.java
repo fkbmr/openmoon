@@ -1,4 +1,6 @@
 package com.moon.client.hud;
+
+import com.moon.client.render.BlurSupport;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -11,6 +13,7 @@ import com.moon.client.profiler.MoonClass_pq;
 import com.moon.client.profiler.MoonClass_pr;
 import com.moon.client.render.MoonClass_tj;
 import com.moon.client.render.MoonClass_vc;
+import com.moon.client.render.MoonClass_sd;
 import com.moon.client.render.MoonClass_ve;
 import com.moon.client.render.MoonFramebuffer;
 import com.moon.client.render.RectangleEnum_sk;
@@ -57,6 +60,12 @@ public class MoonClass_ni extends MoonClass_nj {
     public MoonClass_ni(int iterations, int offset) {
         this.vt = iterations;
         this.vu = offset;
+        if (BlurSupport.enabled() && vD != null && vD.displayWidth > 1 && vD.displayHeight > 1) {
+            MoonClass_sd.a(this.vr, vD.displayWidth, vD.displayHeight);
+            MoonClass_sd.a(this.vx, vD.displayWidth, vD.displayHeight);
+            this.vy.j(vD.displayWidth, vD.displayHeight);
+            this.vs.prewarmVoidLevels(vD.displayWidth, vD.displayHeight, 8);
+        }
         this.vw = new Thread(() -> {
             while (true) {
                 this.ua = true;
@@ -68,6 +77,10 @@ public class MoonClass_ni extends MoonClass_nj {
 
     @Override
     public void pl() {
+        if (BlurSupport.skipOnZink()) {
+            return;
+        }
+
         try (MoonClass_pr.Inner_a section = vl.sr()) {
             this.pm();
         }
@@ -92,7 +105,7 @@ public class MoonClass_ni extends MoonClass_nj {
 
     @Override
     public void pn() {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             return;
         }
 

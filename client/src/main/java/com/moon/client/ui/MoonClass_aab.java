@@ -1,5 +1,7 @@
 package com.moon.client.ui;
 
+import com.moon.client.render.BlurSupport;
+
 import com.moon.client.render.MoonClass_sd;
 import com.moon.client.render.MoonClass_vc;
 import com.moon.client.render.MoonClass_ve;
@@ -14,8 +16,16 @@ public class MoonClass_aab {
     private final MoonClass_vc Qo = new MoonClass_vc(0, 0);
     private final Framebuffer Qp = new Framebuffer(1, 1, false);
 
+    public MoonClass_aab() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (BlurSupport.enabled() && mc != null && mc.displayWidth > 1 && mc.displayHeight > 1) {
+            MoonClass_sd.a(this.Qp, mc.displayWidth, mc.displayHeight);
+            this.Qo.prewarmLevels(mc.displayWidth, mc.displayHeight, 8);
+        }
+    }
+
     public void j(float alpha, float radius) {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             return;
         }
 

@@ -1,5 +1,7 @@
 package com.moon.client.ui;
 
+import com.moon.client.render.BlurSupport;
+
 import com.moon.client.render.MoonClass_sd;
 import com.moon.client.render.MoonClass_vc;
 import com.moon.client.render.MoonClass_ve;
@@ -19,12 +21,21 @@ public class MoonClass_aae {
     private final MoonClass_vc Ry = new MoonClass_vc(1, 0);
     private Framebuffer Rz;
 
+    public MoonClass_aae() {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (BlurSupport.enabled() && mc != null && mc.displayWidth > 1 && mc.displayHeight > 1) {
+            MoonClass_sd.a(this.Rw, mc.displayWidth, mc.displayHeight);
+            MoonClass_sd.a(this.Rx, mc.displayWidth, mc.displayHeight);
+            this.Ry.prewarmLevels(mc.displayWidth, mc.displayHeight, 8);
+        }
+    }
+
     public static boolean pO() {
         return OpenGlHelper.useVbo() && !GlStateManager.Si();
     }
 
     public boolean Ay() {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             return false;
         }
 
@@ -52,7 +63,7 @@ public class MoonClass_aae {
     }
 
     public void by(float blurRadius) {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             return;
         }
 
@@ -77,7 +88,7 @@ public class MoonClass_aae {
     }
 
     public void a(int textureId, Runnable drawTask) {
-        if (com.moon.client.render.MoonClass_vi.isZink()) {
+        if (BlurSupport.skipOnZink()) {
             drawTask.run();
             return;
         }
