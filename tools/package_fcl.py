@@ -114,7 +114,7 @@ def main():
 
         version_cfg = {
             "usesGlobal": False,
-            "javaArgs": "",
+            "javaArgs": "-Dmoon.zink.shadow=true",
             "minecraftArgs": "",
             "maxMemory": 2048,
             "autoMemory": True,
