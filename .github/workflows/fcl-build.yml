@@ -46,6 +46,9 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace clean :client:jar :client:distZip -PjavaRelease=25 -PlwjglVersion=3.3.3
 
+      - name: Package FCL distribution
+        run: python3 tools/package_fcl.py client/build/distributions/client-4.1.1.zip client/build/libs/client-4.1.1.jar openmoon-4.1.1-FCL.zip
+
       - name: Upload FCL artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -53,6 +56,7 @@ jobs:
           path: |
             client/build/libs/*.jar
             client/build/distributions/*.zip
+            openmoon-4.1.1-FCL.zip
           if-no-files-found: error
           overwrite: true
           retention-days: 14
