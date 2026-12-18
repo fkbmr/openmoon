@@ -345,7 +345,7 @@ public class GlStateManager {
     }
 
     public static int getBoundTexture() {
-        return GL11.glGetInteger(32873);
+        return GL11.glGenTextures();
     }
 
     public static void deleteTexture(int texture) {
