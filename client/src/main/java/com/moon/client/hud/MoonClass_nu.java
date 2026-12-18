@@ -136,7 +136,7 @@ public class MoonClass_nu {
         long currentTime = System.currentTimeMillis();
         if (currentTime - this.xe > 5000L) {
             this.xe = currentTime;
-            this.xd = Display.getEffectiveMode().getFrequency();
+            this.xd = com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency();
         }
     }
 }

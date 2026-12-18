@@ -28,7 +28,7 @@ public class MouseHelper {
         }
 
         if (dx != 0 || dy != 0) {
-            Mouse.ev(false);
+            com.moon.client.render.DisplayCompat.mouseEv(false);
         }
     }
 }

@@ -35,7 +35,7 @@ public final class MoonClass_qf {
     }
 
     private static int td() {
-        long window = Display.aSy();
+        long window = com.moon.client.render.DisplayCompat.getWindow();
         if (window == 0L) {
             return xd;
         }

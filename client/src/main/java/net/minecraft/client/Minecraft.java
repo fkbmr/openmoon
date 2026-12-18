@@ -466,7 +466,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
             this.displayHeight = this.gameSettings.overrideHeight;
         }
 
-        logger.info("LWJGL Version: " + Sys.getClipboard());
+        logger.info("LWJGL Version: " + Sys.getVersion());
         this.setInitialDisplayMode();
         this.createDisplay();
         this.setWindowIcon();
@@ -574,11 +574,6 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     }
 
     private void createDisplay() throws LWJGLException {
-        Mouse.bvG = new Consumer<Runnable>() {
-            public void accept(Runnable task) {
-                Minecraft.this.h(task);
-            }
-        };
         Display.setTitle("Moon Client (BLEEDING EDGE)");
         Display.setVSyncEnabled(true);
 
@@ -634,7 +629,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
                 ByteBuffer icon32Pixels = STBImage.stbi_load_from_memory(icon32Data, widthBuf, heightBuf, channelsBuf, 4);
                 icons.position(1).width(widthBuf.get(0)).height(heightBuf.get(0)).pixels(icon32Pixels);
                 icons.position(0);
-                GLFW.glfwSetWindowIcon(Display.aSy(), icons);
+                GLFW.glfwSetWindowIcon(com.moon.client.render.DisplayCompat.getWindow(), icons);
                 STBImage.stbi_image_free(icon32Pixels);
                 STBImage.stbi_image_free(icon16Pixels);
             }
@@ -740,7 +735,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     private void updateDisplayMode() throws LWJGLException {
         HashSet set = Sets.newHashSet();
         Collections.addAll(set, Display.getAvailableDisplayModes());
-        DisplayMode displaymode = Display.getEffectiveMode();
+        DisplayMode displaymode = com.moon.client.render.DisplayCompat.getEffectiveMode();
         if (!set.contains(displaymode) && Util.getOSType() == Util.EnumOS.OSX) {
             for (DisplayMode displaymode1 : macDisplayModes) {
                 boolean flag = true;
@@ -1049,7 +1044,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
 
     public void updateDisplay() {
         this.mcProfiler.startSection("display_update");
-        Display.reshape();
+        com.moon.client.render.DisplayCompat.reshape();
         this.mcProfiler.endSection();
         this.checkWindowResize();
     }
@@ -1525,7 +1520,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
         if (this.currentScreen == null || this.currentScreen.allowUserInput) {
             if (this.gameSettings.keyBindUseItem.isPressed()) {
                 int i = this.gameSettings.keyBindUseItem.getKeyCode();
-                int j = GLFW.glfwGetMouseButton(Display.aSy(), i);
+                int j = GLFW.glfwGetMouseButton(com.moon.client.render.DisplayCompat.getWindow(), i);
                 if (j == 0) {
                     KeyBinding.setKeyBindState(i, false);
                 }
@@ -1533,7 +1528,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
 
             if (this.gameSettings.keyBindAttack.isPressed()) {
                 int k = this.gameSettings.keyBindAttack.getKeyCode() + 100;
-                int attackKeyState = GLFW.glfwGetMouseButton(Display.aSy(), k);
+                int attackKeyState = GLFW.glfwGetMouseButton(com.moon.client.render.DisplayCompat.getWindow(), k);
                 if (attackKeyState == 0) {
                     KeyBinding.setKeyBindState(k, false);
                 }

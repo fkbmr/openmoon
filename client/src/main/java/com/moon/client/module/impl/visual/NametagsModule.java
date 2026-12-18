@@ -239,7 +239,7 @@ public class NametagsModule extends Module {
     }
 
     public int oD() {
-        return Math.max(Minecraft.getDebugFPS() / 5, Display.getEffectiveMode().getFrequency());
+        return Math.max(Minecraft.getDebugFPS() / 5, com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency());
     }
 
     public enum PlayerType implements MoonClass_ym {

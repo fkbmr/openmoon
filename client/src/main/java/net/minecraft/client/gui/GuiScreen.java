@@ -80,13 +80,13 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
     }
 
     public static String getClipboardString() {
-        String clipboardText = GLFW.glfwGetClipboardString(Display.aSy());
+        String clipboardText = GLFW.glfwGetClipboardString(com.moon.client.render.DisplayCompat.getWindow());
         return clipboardText == null ? "" : clipboardText;
     }
 
     public static void setClipboardString(String copyText) {
         if (!StringUtils.isEmpty(copyText)) {
-            GLFW.glfwSetClipboardString(Display.aSy(), copyText);
+            GLFW.glfwSetClipboardString(com.moon.client.render.DisplayCompat.getWindow(), copyText);
         }
     }
 

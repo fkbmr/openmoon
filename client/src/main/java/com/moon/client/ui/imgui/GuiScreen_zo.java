@@ -103,7 +103,7 @@ public class GuiScreen_zo extends GuiScreen {
         ImGuiIO io = ImGui.getIO();
         io.getFonts().addFontFromMemoryTTF(this.bN("/Tahoma.ttf"), 15.0F);
         io.getFonts().build();
-        this.PK.init(Display.aSy(), true);
+        this.PK.init(com.moon.client.render.DisplayCompat.getWindow(), true);
         this.PL.init(MoonClass_rx.uy().ux());
     }
 }

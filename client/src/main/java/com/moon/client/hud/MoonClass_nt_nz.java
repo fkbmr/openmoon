@@ -93,6 +93,6 @@ public class MoonClass_nt_nz extends MoonClass_nt {
     }
 
     public int oD() {
-        return Math.max(Minecraft.getDebugFPS() / 5, Display.getEffectiveMode().getFrequency());
+        return Math.max(Minecraft.getDebugFPS() / 5, com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency());
     }
 }

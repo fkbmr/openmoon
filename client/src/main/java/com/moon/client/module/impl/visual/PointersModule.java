@@ -309,7 +309,7 @@ public class PointersModule extends Module {
     }
 
     private int oF() {
-        return Math.min(Math.max(Minecraft.getDebugFPS() / 3, Display.getEffectiveMode().getFrequency()), 240);
+        return Math.min(Math.max(Minecraft.getDebugFPS() / 3, com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency()), 240);
     }
 
     private Vector2f a(Vector2f pivot, Vector2f point, float angleDegrees) {

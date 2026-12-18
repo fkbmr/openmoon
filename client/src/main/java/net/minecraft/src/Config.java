@@ -134,7 +134,7 @@ public class Config {
     public static void initGameSettings(GameSettings var0) {
         if (gameSettings == null) {
             gameSettings = var0;
-            desktopDisplayMode = Display.getEffectiveMode();
+            desktopDisplayMode = com.moon.client.render.DisplayCompat.getEffectiveMode();
             startVersionCheckThread();
         }
     }
@@ -162,7 +162,7 @@ public class Config {
         log("OS: " + System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version"));
         log("Java: " + System.getProperty("java.version") + ", " + System.getProperty("java.vendor"));
         log("VM: " + System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor"));
-        log("LWJGL: " + Sys.getClipboard());
+        log("LWJGL: " + Sys.getVersion());
         openGlVersion = GL11.glGetString(7938);
         openGlRenderer = GL11.glGetString(7937);
         openGlVendor = GL11.glGetString(7936);
@@ -1540,7 +1540,7 @@ public class Config {
                 desktopModeChecked = true;
                 fullscreenModeChecked = false;
                 minecraft.gameSettings.updateVSync();
-                Display.reshape();
+                com.moon.client.render.DisplayCompat.reshape();
                 GlStateManager.enableLighting();
                 Display.setVSyncEnabled(false);
                 Display.setVSyncEnabled(true);
