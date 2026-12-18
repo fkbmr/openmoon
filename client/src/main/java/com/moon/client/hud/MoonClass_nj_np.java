@@ -46,6 +46,9 @@ public class MoonClass_nj_np extends MoonClass_nj {
 
     public MoonClass_nj_np(float radius) {
         this.wu = radius;
+        if (Boolean.getBoolean("moon.zink.shadow") && vD != null && vD.displayWidth > 1 && vD.displayHeight > 1) {
+            MoonClass_sd.a(this.wt, vD.displayWidth, vD.displayHeight);
+        }
     }
 
     public void y(float radius) {
@@ -83,7 +86,7 @@ public class MoonClass_nj_np extends MoonClass_nj {
     }
 
     private void render() {
-        if (isZink()) {
+        if (isZink() && !Boolean.getBoolean("moon.zink.shadow")) {
             return;
         }
 
