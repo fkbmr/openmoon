@@ -94,6 +94,10 @@ def main():
             shutil.copy2(source, os.path.join(target_dir, f"{dep}-1.0.jar"))
             entries.append({"name": f"moon.local:{dep}:1.0"})
 
+        # Marker so FCL detects an LWJGL 2-era version and injects lwjgl-lwjglx.jar
+        # (needed for Android IME text input; filtered out of the actual classpath by FCL).
+        entries.append({"name": "org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209"})
+
         version_json = {
             "id": VERSION,
             "type": "release",
