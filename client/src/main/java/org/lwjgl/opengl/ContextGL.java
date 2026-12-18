@@ -138,7 +138,7 @@ final class ContextGL implements Context {
             boolean wasCurrent = this.isCurrent();
             int error = 0;
             if (wasCurrent) {
-                if (GLContext.aTf() != null && GLContext.aTf().OpenGL11) {
+                if (com.moon.client.render.DisplayCompat.getCapabilities() != null && com.moon.client.render.DisplayCompat.getCapabilities().OpenGL11) {
                     error = GL11.glGetError();
                 }
 

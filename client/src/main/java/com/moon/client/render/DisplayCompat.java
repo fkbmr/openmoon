@@ -1,7 +1,9 @@
 package com.moon.client.render;
 
 import java.lang.reflect.Method;
+import org.lwjgl.opengl.ContextCapabilities;
 import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.DisplayMode;
 
 public final class DisplayCompat {
@@ -49,6 +51,20 @@ public final class DisplayCompat {
             Display.class.getMethod("reshape").invoke(null);
         } catch (Throwable ignored) {
         }
+    }
+
+    public static ContextCapabilities getCapabilities() {
+        for (String methodName : new String[]{"getCapabilities", "aTf"}) {
+            try {
+                Object value = GLContext.class.getMethod(methodName).invoke(null);
+                if (value instanceof ContextCapabilities capabilities) {
+                    return capabilities;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        return null;
     }
 
     public static void mouseEv(boolean flag) {

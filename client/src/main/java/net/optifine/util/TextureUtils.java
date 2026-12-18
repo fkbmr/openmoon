@@ -342,7 +342,7 @@ public class TextureUtils {
     }
 
     public static void applyAnisotropicLevel() {
-        if (GLContext.aTf().GL_EXT_texture_filter_anisotropic) {
+        if (com.moon.client.render.DisplayCompat.getCapabilities().GL_EXT_texture_filter_anisotropic) {
             float var0 = GL11.glGetFloat(34047);
             float var1 = Config.getMipmapLevels();
             var1 = Math.min(var1, var0);

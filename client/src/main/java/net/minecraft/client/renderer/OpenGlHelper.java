@@ -93,7 +93,7 @@ public class OpenGlHelper {
 
     public static void initializeTextures() {
         Config.initDisplay();
-        ContextCapabilities contextcapabilities = GLContext.aTf();
+        ContextCapabilities contextcapabilities = com.moon.client.render.DisplayCompat.getCapabilities();
         vboSupportedAti = contextcapabilities.GL_ARB_multitexture && !contextcapabilities.OpenGL13;
         arbVbo = contextcapabilities.GL_ARB_texture_env_combine && !contextcapabilities.OpenGL13;
         extBlendFuncSeparate = contextcapabilities.OpenGL31;

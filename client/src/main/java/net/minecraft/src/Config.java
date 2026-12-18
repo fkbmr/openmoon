@@ -168,16 +168,16 @@ public class Config {
         openGlVendor = GL11.glGetString(7936);
         log("OpenGL: " + openGlRenderer + ", version " + openGlVersion + ", " + openGlVendor);
         log("OpenGL Version: " + getOpenGlVersionString());
-        if (!GLContext.aTf().OpenGL12) {
+        if (!com.moon.client.render.DisplayCompat.getCapabilities().OpenGL12) {
             log("OpenGL Mipmap levels: Not available (GL12.GL_TEXTURE_MAX_LEVEL)");
         }
 
-        fancyFogAvailable = GLContext.aTf().GL_NV_fog_distance;
+        fancyFogAvailable = com.moon.client.render.DisplayCompat.getCapabilities().GL_NV_fog_distance;
         if (!fancyFogAvailable) {
             log("OpenGL Fancy fog: Not available (GL_NV_fog_distance)");
         }
 
-        occlusionAvailable = GLContext.aTf().GL_ARB_occlusion_query;
+        occlusionAvailable = com.moon.client.render.DisplayCompat.getCapabilities().GL_ARB_occlusion_query;
         if (!occlusionAvailable) {
             log("OpenGL Occlussion culling: Not available (GL_ARB_occlusion_query)");
         }
@@ -237,52 +237,52 @@ public class Config {
     }
 
     private static GlVersion getGlVersionLwjgl() {
-        return GLContext.aTf().OpenGL44
+        return com.moon.client.render.DisplayCompat.getCapabilities().OpenGL44
             ? new GlVersion(4, 4)
             : (
-                GLContext.aTf().OpenGL43
+                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL43
                     ? new GlVersion(4, 3)
                     : (
-                        GLContext.aTf().OpenGL42
+                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL42
                             ? new GlVersion(4, 2)
                             : (
-                                GLContext.aTf().OpenGL41
+                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL41
                                     ? new GlVersion(4, 1)
                                     : (
-                                        GLContext.aTf().OpenGL40
+                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL40
                                             ? new GlVersion(4, 0)
                                             : (
-                                                GLContext.aTf().OpenGL33
+                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL33
                                                     ? new GlVersion(3, 3)
                                                     : (
-                                                        GLContext.aTf().OpenGL32
+                                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL32
                                                             ? new GlVersion(3, 2)
                                                             : (
-                                                                GLContext.aTf().OpenGL31
+                                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL31
                                                                     ? new GlVersion(3, 1)
                                                                     : (
-                                                                        GLContext.aTf().OpenGL30
+                                                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL30
                                                                             ? new GlVersion(3, 0)
                                                                             : (
-                                                                                GLContext.aTf().OpenGL21
+                                                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL21
                                                                                     ? new GlVersion(2, 1)
                                                                                     : (
-                                                                                        GLContext.aTf().OpenGL20
+                                                                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL20
                                                                                             ? new GlVersion(2, 0)
                                                                                             : (
-                                                                                                GLContext.aTf().OpenGL15
+                                                                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL15
                                                                                                     ? new GlVersion(1, 5)
                                                                                                     : (
-                                                                                                        GLContext.aTf().OpenGL14
+                                                                                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL14
                                                                                                             ? new GlVersion(1, 4)
                                                                                                             : (
-                                                                                                                GLContext.aTf().OpenGL13
+                                                                                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL13
                                                                                                                     ? new GlVersion(1, 3)
                                                                                                                     : (
-                                                                                                                        GLContext.aTf().OpenGL12
+                                                                                                                        com.moon.client.render.DisplayCompat.getCapabilities().OpenGL12
                                                                                                                             ? new GlVersion(1, 2)
                                                                                                                             : (
-                                                                                                                                GLContext.aTf().OpenGL11
+                                                                                                                                com.moon.client.render.DisplayCompat.getCapabilities().OpenGL11
                                                                                                                                     ? new GlVersion(1, 1)
                                                                                                                                     : new GlVersion(1, 0)
                                                                                                                             )

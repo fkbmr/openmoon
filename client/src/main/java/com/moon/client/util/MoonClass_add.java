@@ -28,7 +28,7 @@ public class MoonClass_add {
     private static final Minecraft aaw = Minecraft.getMinecraft();
     private static final RenderManager renderManager = aaw.getRenderManager();
     private static final ConcurrentHashMap<UUID, MoonClass_ade> aax = new ConcurrentHashMap<>();
-    private static final boolean aay = GLContext.aTf().OpenGL33;
+    private static final boolean aay = com.moon.client.render.DisplayCompat.getCapabilities().OpenGL33;
     public static boolean aaz = false;
     private int aaA;
     private static CameraModule camera;
