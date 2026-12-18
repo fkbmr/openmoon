@@ -49,6 +49,12 @@ public final class DisplayCompat {
     public static void reshape() {
         try {
             Display.class.getMethod("reshape").invoke(null);
+            return;
+        } catch (Throwable ignored) {
+        }
+
+        try {
+            Display.update(true);
         } catch (Throwable ignored) {
         }
     }
