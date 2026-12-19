@@ -46,16 +46,28 @@ public final class DisplayCompat {
         return 0L;
     }
 
+    private static boolean loggedReshapeError;
+
     public static void reshape() {
         try {
             Display.class.getMethod("reshape").invoke(null);
             return;
-        } catch (Throwable ignored) {
+        } catch (NoSuchMethodException ignored) {
+        } catch (Throwable throwable) {
+            if (!loggedReshapeError) {
+                loggedReshapeError = true;
+                System.out.println("[Moon] reshape failed: " + throwable);
+            }
+            return;
         }
 
         try {
             Display.update(true);
-        } catch (Throwable ignored) {
+        } catch (Throwable throwable) {
+            if (!loggedReshapeError) {
+                loggedReshapeError = true;
+                System.out.println("[Moon] Display.update failed: " + throwable);
+            }
         }
     }
 

@@ -217,6 +217,11 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     public static byte[] memoryReserve = new byte[10485760];
     private static Minecraft theMinecraft;
     private static int debugFPS;
+    private static int moonFrameLogCounter;
+    private static volatile int moonLoopCounter;
+    private static volatile int moonDisplayCounter;
+    private static volatile long moonLoopHeartbeat;
+    private static boolean moonDiagWatchdogStarted;
     public final File mcDataDir;
     public final FrameTimer frameTimer = new FrameTimer();
     public final Profiler mcProfiler = new Profiler();
@@ -412,6 +417,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     public void run() {
         this.running = true;
         this.mainThread = Thread.currentThread();
+        startMoonDiagWatchdog();
 
         try {
             this.startGame();
@@ -455,6 +461,44 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
         } finally {
             this.shutdownMinecraftApplet();
         }
+    }
+
+    private static void startMoonDiagWatchdog() {
+        if (moonDiagWatchdogStarted) {
+            return;
+        }
+        moonDiagWatchdogStarted = true;
+        Thread thread = new Thread(() -> {
+            int lastLoop = -1;
+            int lastDisplay = -1;
+            while (true) {
+                try {
+                    Thread.sleep(3000L);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                int loop = moonLoopCounter;
+                int display = moonDisplayCounter;
+                Minecraft mc = Minecraft.getMinecraft();
+                int counter = mc != null ? mc.fpsCounter : -1;
+                logger.info("[MoonDiag] watchdog loop=" + loop + " updateDisplay=" + display + " fps=" + debugFPS + " fpsCounter=" + counter + " loopChanged=" + (loop != lastLoop) + " displayChanged=" + (display != lastDisplay) + " created=" + Display.isCreated() + " resizable=" + Display.isResizable());
+                if (loop == lastLoop) {
+                    Thread main = mc != null ? mc.mainThread : null;
+                    if (main != null) {
+                        StackTraceElement[] trace = main.getStackTrace();
+                        StringBuilder sb = new StringBuilder("[MoonDiag] main thread state=" + main.getState() + " stack:\n");
+                        for (int i = 0; i < Math.min(trace.length, 40); i++) {
+                            sb.append("  at ").append(trace[i]).append('\n');
+                        }
+                        logger.info(sb.toString());
+                    }
+                }
+                lastLoop = loop;
+                lastDisplay = display;
+            }
+        }, "MoonDiagWatchdog");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private synchronized void startGame() throws LWJGLException, IOException {
@@ -894,6 +938,11 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     }
 
     private void runGameLoop() throws IOException {
+        int moonFrame = ++moonLoopCounter;
+        moonLoopHeartbeat = System.nanoTime();
+        if (moonFrame <= 3 || moonFrame % 60 == 0) {
+            logger.info("[MoonDiag] loopStart frame=" + moonFrame + " fps=" + debugFPS + " fpsCounter=" + fpsCounter);
+        }
         MoonClass_ah.aJ().aj().publish(new MinecraftRunGameLoopEvent2(MinecraftRunGameLoopEvent2.PreType.PRE));
         long i = System.nanoTime();
         this.mcProfiler.startSection("root");
@@ -1043,9 +1092,17 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     }
 
     public void updateDisplay() {
+        int moonDisplay = ++moonDisplayCounter;
+        boolean moonLog = moonDisplay <= 3 || moonDisplay % 60 == 0;
+        if (moonLog) {
+            logger.info("[MoonDiag] updateDisplay begin frame=" + moonDisplay + " fps=" + debugFPS);
+        }
         this.mcProfiler.startSection("display_update");
         com.moon.client.render.DisplayCompat.reshape();
         this.mcProfiler.endSection();
+        if (moonLog) {
+            logger.info("[MoonDiag] updateDisplay end frame=" + moonDisplay);
+        }
         this.checkWindowResize();
     }
 
