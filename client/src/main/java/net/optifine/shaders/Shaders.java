@@ -1676,7 +1676,7 @@ public class Shaders {
     public static void startup(Minecraft var0) {
         checkShadersModInstalled();
         mc = var0;
-        capabilities = com.moon.client.render.DisplayCompat.getCapabilities();
+        capabilities = GLContext.aTf();
         glVersionString = GL11.glGetString(7938);
         glVendorString = GL11.glGetString(7936);
         glRendererString = GL11.glGetString(7937);

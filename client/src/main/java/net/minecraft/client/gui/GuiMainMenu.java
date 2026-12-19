@@ -107,7 +107,7 @@ public class GuiMainMenu extends GuiScreen implements GuiYesNoCallback {
 
         this.updateCounter = RANDOM.nextFloat();
         this.openGLWarning1 = "";
-        if (!com.moon.client.render.DisplayCompat.getCapabilities().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
+        if (!GLContext.aTf().OpenGL20 && !OpenGlHelper.areShadersSupported()) {
             this.openGLWarning1 = I18n.format("title.oldgl1");
             this.openGLWarning2 = I18n.format("title.oldgl2");
             this.openGLWarningLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";

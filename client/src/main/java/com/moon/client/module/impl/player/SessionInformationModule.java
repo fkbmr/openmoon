@@ -142,7 +142,7 @@ public class SessionInformationModule extends Module {
         this.iN();
         Thread tickerThread = new Thread(() -> {
             while (true) {
-                this.nK.C(com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency());
+                this.nK.C(Display.getEffectiveMode().getFrequency());
                 this.nX = true;
             }
         }, "Moon Notification Ticker");

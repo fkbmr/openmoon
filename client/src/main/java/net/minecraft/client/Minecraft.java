@@ -217,10 +217,8 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     public static byte[] memoryReserve = new byte[10485760];
     private static Minecraft theMinecraft;
     private static int debugFPS;
-    private static int moonFrameLogCounter;
     private static volatile int moonLoopCounter;
     private static volatile int moonDisplayCounter;
-    private static volatile long moonLoopHeartbeat;
     private static boolean moonDiagWatchdogStarted;
     public final File mcDataDir;
     public final FrameTimer frameTimer = new FrameTimer();
@@ -481,7 +479,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
                 int display = moonDisplayCounter;
                 Minecraft mc = Minecraft.getMinecraft();
                 int counter = mc != null ? mc.fpsCounter : -1;
-                logger.info("[MoonDiag] watchdog loop=" + loop + " updateDisplay=" + display + " fps=" + debugFPS + " fpsCounter=" + counter + " loopChanged=" + (loop != lastLoop) + " displayChanged=" + (display != lastDisplay) + " created=" + Display.isCreated() + " resizable=" + Display.isResizable());
+                logger.info("[MoonDiag] watchdog loop=" + loop + " updateDisplay=" + display + " fps=" + debugFPS + " fpsCounter=" + counter + " loopChanged=" + (loop != lastLoop) + " displayChanged=" + (display != lastDisplay) + " created=" + Display.isCreated());
                 if (loop == lastLoop) {
                     Thread main = mc != null ? mc.mainThread : null;
                     if (main != null) {
@@ -510,7 +508,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
             this.displayHeight = this.gameSettings.overrideHeight;
         }
 
-        logger.info("LWJGL Version: " + Sys.getVersion());
+        logger.info("LWJGL Version: " + Sys.getClipboard());
         this.setInitialDisplayMode();
         this.createDisplay();
         this.setWindowIcon();
@@ -618,6 +616,11 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     }
 
     private void createDisplay() throws LWJGLException {
+        Mouse.bvG = new Consumer<Runnable>() {
+            public void accept(Runnable task) {
+                Minecraft.this.h(task);
+            }
+        };
         Display.setTitle("Moon Client (BLEEDING EDGE)");
         Display.setVSyncEnabled(true);
 
@@ -673,7 +676,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
                 ByteBuffer icon32Pixels = STBImage.stbi_load_from_memory(icon32Data, widthBuf, heightBuf, channelsBuf, 4);
                 icons.position(1).width(widthBuf.get(0)).height(heightBuf.get(0)).pixels(icon32Pixels);
                 icons.position(0);
-                GLFW.glfwSetWindowIcon(com.moon.client.render.DisplayCompat.getWindow(), icons);
+                GLFW.glfwSetWindowIcon(Display.aSy(), icons);
                 STBImage.stbi_image_free(icon32Pixels);
                 STBImage.stbi_image_free(icon16Pixels);
             }
@@ -779,7 +782,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
     private void updateDisplayMode() throws LWJGLException {
         HashSet set = Sets.newHashSet();
         Collections.addAll(set, Display.getAvailableDisplayModes());
-        DisplayMode displaymode = com.moon.client.render.DisplayCompat.getEffectiveMode();
+        DisplayMode displaymode = Display.getEffectiveMode();
         if (!set.contains(displaymode) && Util.getOSType() == Util.EnumOS.OSX) {
             for (DisplayMode displaymode1 : macDisplayModes) {
                 boolean flag = true;
@@ -939,7 +942,6 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
 
     private void runGameLoop() throws IOException {
         int moonFrame = ++moonLoopCounter;
-        moonLoopHeartbeat = System.nanoTime();
         if (moonFrame <= 3 || moonFrame % 60 == 0) {
             logger.info("[MoonDiag] loopStart frame=" + moonFrame + " fps=" + debugFPS + " fpsCounter=" + fpsCounter);
         }
@@ -1098,7 +1100,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
             logger.info("[MoonDiag] updateDisplay begin frame=" + moonDisplay + " fps=" + debugFPS);
         }
         this.mcProfiler.startSection("display_update");
-        com.moon.client.render.DisplayCompat.reshape();
+        Display.reshape();
         this.mcProfiler.endSection();
         if (moonLog) {
             logger.info("[MoonDiag] updateDisplay end frame=" + moonDisplay);
@@ -1577,7 +1579,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
         if (this.currentScreen == null || this.currentScreen.allowUserInput) {
             if (this.gameSettings.keyBindUseItem.isPressed()) {
                 int i = this.gameSettings.keyBindUseItem.getKeyCode();
-                int j = GLFW.glfwGetMouseButton(com.moon.client.render.DisplayCompat.getWindow(), i);
+                int j = GLFW.glfwGetMouseButton(Display.aSy(), i);
                 if (j == 0) {
                     KeyBinding.setKeyBindState(i, false);
                 }
@@ -1585,7 +1587,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
 
             if (this.gameSettings.keyBindAttack.isPressed()) {
                 int k = this.gameSettings.keyBindAttack.getKeyCode() + 100;
-                int attackKeyState = GLFW.glfwGetMouseButton(com.moon.client.render.DisplayCompat.getWindow(), k);
+                int attackKeyState = GLFW.glfwGetMouseButton(Display.aSy(), k);
                 if (attackKeyState == 0) {
                     KeyBinding.setKeyBindState(k, false);
                 }
@@ -2281,7 +2283,7 @@ public class Minecraft implements IPlayerUsage, IThreadListener {
         playerSnooper.addStatToSnooper("opengl_vendor", GL11.glGetString(7936));
         playerSnooper.addStatToSnooper("client_brand", ClientBrandRetriever.getClientModName());
         playerSnooper.addStatToSnooper("launched_version", this.launchedVersion);
-        ContextCapabilities contextcapabilities = com.moon.client.render.DisplayCompat.getCapabilities();
+        ContextCapabilities contextcapabilities = GLContext.aTf();
         playerSnooper.addStatToSnooper("gl_caps[ARB_arrays_of_arrays]", contextcapabilities.GL_ARB_arrays_of_arrays);
         playerSnooper.addStatToSnooper("gl_caps[ARB_base_instance]", contextcapabilities.GL_ARB_base_instance);
         playerSnooper.addStatToSnooper("gl_caps[ARB_blend_func_extended]", contextcapabilities.GL_ARB_blend_func_extended);

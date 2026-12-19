@@ -170,7 +170,7 @@ public class MoonClass_nt_oe extends MoonClass_nt {
     }
 
     private int oD() {
-        return com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency();
+        return Display.getEffectiveMode().getFrequency();
     }
 
     private void a(ItemStack itemStack, float x, float y, int color) {

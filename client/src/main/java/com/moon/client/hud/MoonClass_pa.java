@@ -36,7 +36,7 @@ public class MoonClass_pa {
     public MoonClass_pa() {
         Thread tickerThread = new Thread(() -> {
             while (true) {
-                this.AR.C(com.moon.client.render.DisplayCompat.getEffectiveMode().getFrequency());
+                this.AR.C(Display.getEffectiveMode().getFrequency());
                 this.nX = true;
             }
         }, "Moon Notification Ticker");

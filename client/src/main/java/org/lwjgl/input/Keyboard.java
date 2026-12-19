@@ -149,6 +149,7 @@ public class Keyboard {
     private static final int[] bvc = new int[bvb.aRl()];
     private static final boolean[] bvd = new boolean[bvb.aRl()];
     private static final long[] bve = new long[bvb.aRl()];
+    private static final char[] bvEventCharacter = new char[bvb.aRl()];
     private static final char[] bvf = new char[256];
     private static boolean bvg = false;
     private static final int bvh = 0;
@@ -163,17 +164,32 @@ public class Keyboard {
                     break;
                 }
             case 0:
-            case 1:
-                bvc[bvb.aRn()] = KeyboardMapping.kP(key);
-                bvd[bvb.aRn()] = action == 1 || action == 2;
-                bve[bvb.aRn()] = Sys.aRa();
+            case 1: {
+                int index = bvb.aRn();
+                int lwjglKey = KeyboardMapping.kP(key);
+                bvc[index] = lwjglKey;
+                bvd[index] = action == 1 || action == 2;
+                bve[index] = Sys.aRa();
+                bvEventCharacter[index] = 0;
                 bvb.aRj();
+            }
         }
     }
 
     public static void a(int key, char character) {
         int lwjglKey = KeyboardMapping.kP(key);
-        bvf[lwjglKey] = character;
+        if (lwjglKey >= 0 && lwjglKey < bvf.length) {
+            bvf[lwjglKey] = character;
+        }
+
+        // Android IME text input arrives as GLFW char callbacks without key events.
+        // Queue a synthetic character event (KEY_NONE, key down) like real LWJGL2 does.
+        int index = bvb.aRn();
+        bvc[index] = 0;
+        bvd[index] = true;
+        bve[index] = Sys.aRa();
+        bvEventCharacter[index] = character;
+        bvb.aRj();
     }
 
     public static boolean isRepeatEvent() {
@@ -208,7 +224,8 @@ public class Keyboard {
     }
 
     public static char getEventCharacter() {
-        return bvf[getKeyCount()];
+        int index = bvb.aRm();
+        return index >= 0 && index < bvEventCharacter.length ? bvEventCharacter[index] : '\0';
     }
 
     public static boolean areRepeatEventsEnabled() {

@@ -93,7 +93,7 @@ public class GL15 extends GL14 {
     }
 
     public static void glBindBuffer(@NativeType("GLenum") int target, @NativeType("GLuint") int buffer) {
-        ContextCapabilities caps = com.moon.client.render.DisplayCompat.getCapabilities();
+        ContextCapabilities caps = GLContext.aTf();
         long functionPointer = caps.bxC.glDrawArrays;
         BufferChecks.checkFunctionAddress(functionPointer);
         GL15C.glBindBuffer(target, buffer);

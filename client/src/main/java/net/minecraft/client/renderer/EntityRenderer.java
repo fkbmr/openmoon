@@ -1921,7 +1921,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                     GlStateManager.setFogEnd(f1);
                 }
 
-                if (com.moon.client.render.DisplayCompat.getCapabilities().GL_NV_fog_distance && Config.isAnisotropicFiltering()) {
+                if (GLContext.aTf().GL_NV_fog_distance && Config.isAnisotropicFiltering()) {
                     GL11.glFogi(34138, 34139);
                 }
             }
@@ -1952,7 +1952,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 GlStateManager.setFogEnd(f);
             }
 
-            if (com.moon.client.render.DisplayCompat.getCapabilities().GL_NV_fog_distance) {
+            if (GLContext.aTf().GL_NV_fog_distance) {
                 if (Config.isAnisotropicFiltering()) {
                     GL11.glFogi(34138, 34139);
                 }
